@@ -42,3 +42,6 @@ yarn-error.*
 
 # Original Access database (contains private dealer names/phone numbers)
 data-src/
+
+# Public privacy-policy site: its own git repo (RoyButt/prizebond-tracker, GitHub Pages)
+/site/
