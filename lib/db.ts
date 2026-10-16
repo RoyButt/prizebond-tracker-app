@@ -46,9 +46,10 @@ export function normalize(input: string): string | null {
 /**
  * Turns one search entry into a number range, the way bonds are sold:
  * 6 digits = one bond, 5 digits = a ten ("54010" -> 540101–540110),
- * 4 digits = a packet of 100 ("5401" -> 540101–540200). "540101-540250" is also accepted.
+ * 4 digits = a packet of 100 ("5401" -> 540101–540200), 1–3 digits = every number starting with them
+ * ("12" -> 120000–129999). "540101-540250" is also accepted.
  */
-export function parseLookup(input: string): { start: string; end: string } | null {
+export function parseLookup(input: string): { start: string; end: string; prefix?: string } | null {
   const range = input.match(/^\s*(\d{6})\s*(?:-|–|to)\s*(\d{6})\s*$/i);
   if (range) return range[1] <= range[2] ? { start: range[1], end: range[2] } : { start: range[2], end: range[1] };
   const digits = input.replace(/\D/g, '');
@@ -56,6 +57,9 @@ export function parseLookup(input: string): { start: string; end: string } | nul
   if (digits.length === 6) return { start: digits, end: digits };
   if (digits.length === 5) return { start: pad(+digits * 10 + 1), end: pad(+digits * 10 + 10) };
   if (digits.length === 4) return { start: pad(+digits * 100 + 1), end: pad(+digits * 100 + 100) };
+  if (digits.length >= 1 && digits.length <= 3) {
+    return { start: digits.padEnd(6, '0'), end: digits.padEnd(6, '9'), prefix: digits };
+  }
   return null;
 }
 

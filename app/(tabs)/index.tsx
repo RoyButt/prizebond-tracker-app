@@ -1,8 +1,9 @@
 import { useAudioPlayer } from 'expo-audio';
+import { Asset } from 'expo-asset';
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Logo } from '@/components/Logo';
 import { NewPrizesBanner } from '@/components/NewPrizes';
@@ -17,6 +18,8 @@ import { bondTypes, checkRange, parseLookup, Stats, stats } from '@/lib/db';
 import { useMyBonds } from '@/lib/myBonds';
 import { MyWin, useMyWins } from '@/lib/wins';
 
+const TADA = require('@/assets/sounds/tada.wav');
+
 export default function CheckScreen() {
   const db = useSQLiteContext();
   const st = useStyles(makeStyles);
@@ -29,8 +32,9 @@ export default function CheckScreen() {
   const [value, setValue] = useState<number>();
   const [query, setQuery] = useState('');
   const input = useRef<TextInput>(null);
-  const tada = useAudioPlayer(require('@/assets/sounds/tada.wav'));
+  const tada = useAudioPlayer(TADA);
   const [results, setResults] = useState<TableWin[] | null>(null);
+  const [searchId, setSearchId] = useState(0);
   const [message, setMessage] = useState('');
 
   useEffect(() => {
@@ -42,7 +46,7 @@ export default function CheckScreen() {
     const range = parseLookup(query);
     if (!range) { setMessage(t.errEnterNumber); setResults(null); return; }
     show(await checkRange(db, range.start, range.end, value));
-    setMessage(t.resultsFor(range.start, range.end));
+    setMessage(range.prefix ? t.resultsStarting(range.prefix) : t.resultsFor(range.start, range.end));
     // Ready for the next number or series straight away.
     setQuery('');
     input.current?.focus();
@@ -57,7 +61,12 @@ export default function CheckScreen() {
   /** Shows results and plays the "ta-daaa" when there is at least one prize; silent otherwise. */
   function show(found: TableWin[]) {
     setResults(found);
-    if (found.length) {
+    setSearchId(n => n + 1);
+    if (!found.length) return;
+    if (Platform.OS === 'web') {
+      // Browsers may refuse to play sound; expo-audio's web player doesn't catch that.
+      new Audio(Asset.fromModule(TADA).uri).play().catch(() => {});
+    } else {
       tada.seekTo(0);
       tada.play();
     }
@@ -118,7 +127,7 @@ export default function CheckScreen() {
             <SectionTitle title={message}
               right={results?.length ? <Text style={st.meta}>{t.winsCount(results.length)}</Text> : null} />
           ) : null}
-          {results?.length ? <WinTable wins={results} /> : null}
+          {results?.length ? <WinTable key={searchId} wins={results} /> : null}
           {results && !results.length ? (
             <EmptyState icon={{ ios: 'xmark.seal', md: 'search_off' }} title={t.noPrizes} text={t.noPrizesText} />
           ) : null}

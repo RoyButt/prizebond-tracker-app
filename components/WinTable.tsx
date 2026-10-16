@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Fragment } from 'react';
+import { Fragment, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Icon } from '@/components/ui';
@@ -9,13 +9,17 @@ import { useT } from '@/lib/i18n';
 
 export type TableWin = Win & { owner?: string; isNew?: boolean };
 
-/** All wins in one card: newest first, grouped by year, one row per prize. */
+const PAGE = 300;
+
+/** All wins in one card: newest first, grouped by year, one row per prize. Long lists show in pages. */
 export function WinTable({ wins }: { wins: TableWin[] }) {
   const c = useTheme();
   const s = useStyles(tableStyles);
   const t = useT();
   const { isWide } = useLayout();
-  const rows = [...wins].sort((a, b) => b.date.localeCompare(a.date) || a.prize - b.prize);
+  const [limit, setLimit] = useState(PAGE);
+  const sorted = [...wins].sort((a, b) => b.date.localeCompare(a.date) || a.prize - b.prize);
+  const rows = sorted.slice(0, limit);
 
   return (
     <View style={s.card}>
@@ -80,6 +84,16 @@ export function WinTable({ wins }: { wins: TableWin[] }) {
         );
       })}
 
+      {sorted.length > rows.length ? (
+        <View style={s.more}>
+          <Text style={s.cell}>{t.showingLatest(rows.length, sorted.length)}</Text>
+          <Pressable onPress={() => setLimit(l => l + PAGE)} hitSlop={6}
+            style={({ pressed }) => [s.moreButton, pressed && { opacity: 0.7 }]}>
+            <Text style={s.claimText}>{t.showMore}</Text>
+          </Pressable>
+        </View>
+      ) : null}
+
       <Pressable onPress={() => router.push('/claim')} hitSlop={6} style={s.claim}>
         <Icon ios="checkmark.seal.fill" md="verified" size={16} color={c.primary} />
         <Text style={s.claimText}>{t.howToClaim}</Text>
@@ -128,4 +142,9 @@ const tableStyles = (c: Theme) => StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.border,
   },
   claimText: { color: c.primary, fontSize: 14, fontWeight: '700' },
+  more: {
+    alignItems: 'center', gap: 8, padding: 14,
+    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.border,
+  },
+  moreButton: { paddingHorizontal: 18, paddingVertical: 8, borderRadius: radius.pill, backgroundColor: c.primarySoft },
 });
