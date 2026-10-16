@@ -65,8 +65,6 @@ const en = {
   prizeShort: (p: number) => ['', '1st', '2nd', '3rd'][p],
   colPrize: 'Prize', colNumber: 'Bond no.', colAmount: 'Prize money', colBond: 'Bond', colDraw: 'Draw',
   colDate: 'Date', colCity: 'City',
-  totalWon: (n: number, net: number, rate: number) =>
-    `${plural(n, 'prize', 'prizes')} · you receive ≈ ${rupees(net)} after ${pct(rate)}% tax`,
   addFirst: 'Add bonds or packets in the My Bonds tab first.',
   resultsFor: (a: string, b?: string) => (b && b !== a ? `Results for ${a} – ${b}` : `Results for ${a}`),
   resultsForSaved: (n: number) => `Results for ${plural(n, 'saved item', 'saved items')}`,
@@ -246,8 +244,6 @@ const ur: Strings = {
   prizeShort: (p: number) => ['', 'پہلا', 'دوسرا', 'تیسرا'][p],
   colPrize: 'انعام', colNumber: 'بانڈ نمبر', colAmount: 'انعامی رقم', colBond: 'بانڈ', colDraw: 'قرعہ اندازی',
   colDate: 'تاریخ', colCity: 'شہر',
-  totalWon: (n: number, net: number, rate: number) =>
-    `${n} انعام · ${pct(rate)}% ٹیکس کے بعد تقریباً ${rupees(net)}`,
   addFirst: 'پہلے "میرے بانڈز" میں بانڈز یا پیکٹ شامل کریں۔',
   resultsFor: (a: string, b?: string) => (b && b !== a ? `${a} – ${b} کے نتائج` : `${a} کے نتائج`),
   resultsForSaved: (n: number) => `${n} محفوظ بانڈز/پیکٹس کے نتائج`,

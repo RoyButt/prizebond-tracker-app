@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Logo } from '@/components/Logo';
 import { NewPrizesBanner } from '@/components/NewPrizes';
@@ -27,6 +27,7 @@ export default function CheckScreen() {
   const [info, setInfo] = useState<Stats | null>(null);
   const [value, setValue] = useState<number>();
   const [query, setQuery] = useState('');
+  const input = useRef<TextInput>(null);
   const [results, setResults] = useState<TableWin[] | null>(null);
   const [message, setMessage] = useState('');
 
@@ -40,6 +41,9 @@ export default function CheckScreen() {
     if (!range) { setMessage(t.errEnterNumber); setResults(null); return; }
     setResults(await checkRange(db, range.start, range.end, value));
     setMessage(t.resultsFor(range.start, range.end));
+    // Ready for the next number or series straight away.
+    setQuery('');
+    input.current?.focus();
   }
 
   async function checkMine() {
@@ -82,8 +86,8 @@ export default function CheckScreen() {
             <SectionTitle title={t.checkYourBonds} />
             <Text style={st.meta}>{t.denomination}</Text>
             <Segmented options={values} value={value} onChange={setValue} format={rupees} allLabel={t.all} />
-            <Field label={t.bondNumber} numeric value={query} onChangeText={setQuery}
-              placeholder="540101 / 54010 / 5401" keyboardType="number-pad" maxLength={6} returnKeyType="search"
+            <Field ref={input} label={t.bondNumber} numeric value={query} onChangeText={setQuery}
+              keyboardType="number-pad" maxLength={6} returnKeyType="search" submitBehavior="submit"
               onSubmitEditing={check} />
             <Text style={st.meta}>{t.lookupHint}</Text>
             <View style={{ flexDirection: isWide ? 'row' : 'column', gap: 10 }}>

@@ -6,7 +6,6 @@ import { Icon } from '@/components/ui';
 import { mono, radius, rupees, Theme, useLayout, useStyles, useTheme } from '@/constants/theme';
 import { Win } from '@/lib/db';
 import { useT } from '@/lib/i18n';
-import { afterTax, TAX_RATE, useSettings } from '@/lib/settings';
 
 export type TableWin = Win & { owner?: string; isNew?: boolean };
 
@@ -16,18 +15,10 @@ export function WinTable({ wins }: { wins: TableWin[] }) {
   const s = useStyles(tableStyles);
   const t = useT();
   const { isWide } = useLayout();
-  const { settings } = useSettings();
   const rows = [...wins].sort((a, b) => b.date.localeCompare(a.date) || a.prize - b.prize);
-  const total = rows.reduce((sum, w) => sum + w.amount, 0);
-  const net = rows.reduce((sum, w) => sum + afterTax(w.amount, settings.tax), 0);
 
   return (
     <View style={s.card}>
-      <View style={s.summary}>
-        <Text style={s.total}>{rupees(total)}</Text>
-        <Text style={s.summaryText}>{t.totalWon(rows.length, net, TAX_RATE[settings.tax])}</Text>
-      </View>
-
       {isWide ? (
         <View style={[s.row, s.head]}>
           <Text style={[s.headText, s.colPrize]}>{t.colPrize}</Text>
@@ -103,9 +94,6 @@ const tableStyles = (c: Theme) => StyleSheet.create({
     backgroundColor: c.surface, borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth,
     borderColor: c.border, overflow: 'hidden',
   },
-  summary: { padding: 14, gap: 2, backgroundColor: c.goldSoft },
-  total: { color: c.goldText, fontSize: 22, fontWeight: '800' },
-  summaryText: { color: c.goldText, fontSize: 13, fontWeight: '600' },
   head: { backgroundColor: c.surfaceAlt, paddingVertical: 8 },
   headText: { color: c.muted, fontSize: 11, fontWeight: '800', letterSpacing: 0.6, textTransform: 'uppercase' },
   year: {

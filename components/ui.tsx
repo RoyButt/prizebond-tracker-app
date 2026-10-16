@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { LinearGradient } from 'expo-linear-gradient';
-import { ReactNode, useState } from 'react';
+import { ReactNode, Ref, useState } from 'react';
 import {
   ColorValue, Pressable, ScrollView, StyleProp, StyleSheet, Text, TextInput, TextInputProps, View, ViewStyle,
 } from 'react-native';
@@ -85,7 +85,7 @@ export function Button({ title, onPress, disabled, variant = 'primary', icon }: 
   );
 }
 
-export function Field(props: TextInputProps & { label: string; numeric?: boolean }) {
+export function Field(props: TextInputProps & { label: string; numeric?: boolean; ref?: Ref<TextInput> }) {
   const c = useTheme();
   const st = useStyles(makeStyles);
   const [focused, setFocused] = useState(false);
