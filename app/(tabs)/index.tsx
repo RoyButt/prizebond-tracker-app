@@ -1,3 +1,4 @@
+import { useAudioPlayer } from 'expo-audio';
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useRef, useState } from 'react';
@@ -28,6 +29,7 @@ export default function CheckScreen() {
   const [value, setValue] = useState<number>();
   const [query, setQuery] = useState('');
   const input = useRef<TextInput>(null);
+  const tada = useAudioPlayer(require('@/assets/sounds/tada.wav'));
   const [results, setResults] = useState<TableWin[] | null>(null);
   const [message, setMessage] = useState('');
 
@@ -39,7 +41,7 @@ export default function CheckScreen() {
   async function check() {
     const range = parseLookup(query);
     if (!range) { setMessage(t.errEnterNumber); setResults(null); return; }
-    setResults(await checkRange(db, range.start, range.end, value));
+    show(await checkRange(db, range.start, range.end, value));
     setMessage(t.resultsFor(range.start, range.end));
     // Ready for the next number or series straight away.
     setQuery('');
@@ -48,8 +50,17 @@ export default function CheckScreen() {
 
   async function checkMine() {
     if (!bonds.length) { setMessage(t.addFirst); setResults(null); return; }
-    setResults(wins as MyWin[]);
+    show(wins as MyWin[]);
     setMessage(t.resultsForSaved(bonds.length));
+  }
+
+  /** Shows results and plays the "ta-daaa" when there is at least one prize; silent otherwise. */
+  function show(found: TableWin[]) {
+    setResults(found);
+    if (found.length) {
+      tada.seekTo(0);
+      tada.play();
+    }
   }
 
   return (

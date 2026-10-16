@@ -47,7 +47,16 @@
           "cameraPermission": "Allow Prizebond-Tracker to use the camera to scan bond numbers.",
           "recordAudioAndroid": false
         }
-      ]
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "enableBackgroundPlayback": false
+        }
+      ],
+      "expo-asset"
     ],
     "experiments": {
       "typedRoutes": true
