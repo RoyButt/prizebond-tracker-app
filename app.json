@@ -22,6 +22,9 @@
       "package": "com.anchorsofts.prizebondtracker",
       "permissions": [
         "android.permission.CAMERA"
+      ],
+      "blockedPermissions": [
+        "com.google.android.gms.permission.AD_ID"
       ]
     },
     "web": {
