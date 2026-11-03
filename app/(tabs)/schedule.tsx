@@ -7,7 +7,7 @@ import { Card, content, EmptyState, Hero, Icon, makeStyles, Pill, Segmented } fr
 import { daysUntil, radius, rupees, Theme, todayIso, useStyles, useTheme } from '@/constants/theme';
 import { drawIdsByDate } from '@/lib/db';
 import { Strings, useT } from '@/lib/i18n';
-import { ScheduleEntry, useSchedule } from '@/lib/schedule';
+import { ScheduleEntry, useSchedules } from '@/lib/schedule';
 
 type Kind = 'National' | 'Premium';
 type When = 'Upcoming' | 'Completed';
@@ -19,26 +19,38 @@ function whenText(t: Strings, days: number) {
   return days > 0 ? t.inDays(days) : '';
 }
 
+/** "Draw #109 · Lahore" — whichever of the two the schedule gives. */
+function drawDetail(t: Strings, d: ScheduleEntry) {
+  return [d.number ? t.drawN(d.number) : '', d.city ? t.city(d.city) : ''].filter(Boolean).join('  ·  ');
+}
+
 export default function ScheduleScreen() {
   const db = useSQLiteContext();
   const st = useStyles(makeStyles);
   const ss = useStyles(scheduleStyles);
   const t = useT();
-  const schedule = useSchedule();
+  const schedules = useSchedules();
   const ur = t.dir === 'rtl';
+  const [year, setYear] = useState<number>();
   const [kind, setKind] = useState<Kind>();
   const [when, setWhen] = useState<When>();
   const [results, setResults] = useState<Record<string, number>>({});
   const today = todayIso();
 
+  // The next draw can be in a later year's schedule; open that year by default.
+  const upcoming = useMemo(() => schedules.flatMap(s => s.draws).filter(d => d.date >= today)
+    .sort((a, b) => a.date.localeCompare(b.date) || b.value - a.value), [schedules, today]);
+  const nextDate = upcoming[0]?.date;
+  const nextDraws = upcoming.filter(d => d.date === nextDate);
+  const schedule = schedules.find(s => s.year === (year ?? Number(nextDate?.slice(0, 4))))
+    ?? schedules[schedules.length - 1];
+
   useEffect(() => { drawIdsByDate(db, schedule.year).then(setResults); }, [db, schedule.year]);
 
   const all = useMemo(() => [...schedule.draws].sort((a, b) => a.date.localeCompare(b.date) || b.value - a.value),
     [schedule.draws]);
-  const next = all.filter(d => d.date >= today);
-  const nextDate = next[0]?.date;
-  const nextDraws = next.filter(d => d.date === nextDate);
-  const done = all.length - next.length;
+  const left = all.filter(d => d.date >= today).length;
+  const done = all.length - left;
 
   // Filter, then group by date (same-day draws share a card) and by month (sections).
   const sections = useMemo(() => {
@@ -85,7 +97,7 @@ export default function ScheduleScreen() {
                   {nextDraws.map(d => (
                     <Text key={d.value} style={ss.nextValue}>
                       {t.nextDrawLine(d.value, d.type === 'premium')}
-                      <Text style={ss.nextCity}>  ·  {t.city(d.city)}</Text>
+                      {drawDetail(t, d) ? <Text style={ss.nextCity}>  ·  {drawDetail(t, d)}</Text> : null}
                     </Text>
                   ))}
                   <Text style={ss.nextDate}>
@@ -97,11 +109,15 @@ export default function ScheduleScreen() {
               <View style={ss.stats}>
                 <Stat value={String(all.length)} label={t.totalDraws} />
                 <Stat value={String(done)} label={t.completed} />
-                <Stat value={String(next.length)} label={t.remaining} />
+                <Stat value={String(left)} label={t.remaining} />
               </View>
             </Hero>
 
             <Card>
+              {schedules.length > 1 ? (
+                <Segmented options={schedules.map(s => s.year)} value={schedule.year}
+                  onChange={y => y && setYear(y)} />
+              ) : null}
               <Segmented options={['National', 'Premium'] as Kind[]} value={kind} onChange={setKind}
                 allLabel={t.allBonds} format={k => (k === 'National' ? t.national : t.premium)} />
               <Segmented options={['Upcoming', 'Completed'] as When[]} value={when} onChange={setWhen}
@@ -172,10 +188,14 @@ function DayCard({ day, today, isNext, results }: {
                   <Text style={ss.value}>{rupees(draw.value)}</Text>
                   {draw.type === 'premium' ? <Pill text={t.premium} /> : null}
                 </View>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                  <Icon ios="mappin.and.ellipse" md="location_on" size={13} color={c.muted} />
-                  <Text style={ss.city}>{t.city(draw.city)}</Text>
-                </View>
+                {draw.city ? (
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                    <Icon ios="mappin.and.ellipse" md="location_on" size={13} color={c.muted} />
+                    <Text style={ss.city}>{drawDetail(t, draw)}</Text>
+                  </View>
+                ) : draw.number ? (
+                  <Text style={ss.city}>{t.drawN(draw.number)}</Text>
+                ) : null}
               </View>
               {id ? (
                 <Pressable onPress={() => router.push(`/draw/${id}`)} hitSlop={8}
