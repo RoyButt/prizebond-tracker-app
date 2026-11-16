@@ -26,7 +26,7 @@ UPDATE_OUT = os.path.join(ROOT, "remote", "draws-update.json")
 
 CITY_FIX = {
     "Peshawer": "Peshawar", "Peshawaw": "Peshawar", "Queeta": "Quetta",
-    "Haydrabad": "Hyderabad", "Hyedrabad": "Hyderabad",
+    "Haydrabad": "Hyderabad", "Hyedrabad": "Hyderabad", "Hayderabad": "Hyderabad",
     "Muzaffrabad": "Muzaffarabad", "Muzafrabad": "Muzaffarabad",
 }
 

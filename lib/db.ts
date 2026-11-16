@@ -3,7 +3,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 import { REMOTE_BASE_URL } from '@/constants/theme';
 
 // Bump the name whenever assets/prizebond.db is rebuilt, so phones copy the new file.
-export const DB_NAME = 'prizebond-v3.db';
+export const DB_NAME = 'prizebond-v4.db';
 
 export type BondType = { id: number; value: number; first_prize: number; second_prize: number; third_prize: number };
 

@@ -69,7 +69,7 @@ export const SPONSOR = { name: 'AnchorSofts', tagline: 'AI · Web · Mobile · F
 // Where the app looks for schedule.json and draws-update.json.
 // Upload the files in /remote to any public static host (e.g. GitHub raw) and paste the folder URL here.
 // Leave empty to use only the copies bundled with the app.
-export const REMOTE_BASE_URL = '';
+export const REMOTE_BASE_URL = 'https://roybutt.github.io/prizebond-tracker/data';
 
 export function rupees(n: number) {
   return 'Rs ' + n.toLocaleString('en-PK');
